@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Phone } from '@lucasmarkes/hairline/react';
 import { Renderer, Program, Mesh, Triangle, Geometry, RenderTarget, Texture } from 'ogl';
 import TechText from './TechText';
+import StrokeText from './StrokeText';
 
 import './CrystalizedBall.css';
 
@@ -1677,7 +1678,32 @@ export default function LogoAnima() {
       className="relative isolate w-full overflow-hidden border-b border-slate-200/80 bg-white"
     >
       <div className="mx-auto grid min-h-[620px] w-full max-w-[1440px] grid-cols-1 items-center justify-items-center gap-5 px-5 py-10 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-2 sm:px-8 lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_minmax(340px,1.15fr)_minmax(0,1fr)] lg:gap-6 lg:px-10">
-        <div className="flex h-[180px] w-full max-w-[380px] items-center sm:col-start-1 sm:row-start-1 sm:h-[230px] lg:h-[280px]">
+        <div className="flex w-full max-w-[380px] flex-col items-center justify-center sm:col-start-1 sm:row-start-1">
+          <div className="mb-2 w-full max-w-[360px]">
+            <StrokeText
+              text="JUAC EvaSUE"
+              strokeColor="#d6a019"
+              fillColor="#d6a019"
+              strokeWidth={1.6}
+              drawDuration={1.8}
+              fillDelay={0.25}
+              stagger={0.07}
+              ease="power2.out"
+              trigger="mount"
+              fillMode="wipe"
+              wipeFrom="left"
+              fontSize={76}
+              fontWeight={800}
+              fontFamily="Arial, Helvetica, sans-serif"
+              letterSpacing={-2}
+              strokeStyle="solid"
+              marching={false}
+              hoverRedraw={true}
+              shadow={false}
+              shadowColor="#d6a019"
+              style={{ color: '#111b2d' }}
+            />
+          </div>
           <TechText
             text="በጉ ብርሃን ነው ።"
             fontFamily="Bold Amharic"
@@ -1700,7 +1726,7 @@ export default function LogoAnima() {
             intro="none"
             guides={false}
             sweep={false}
-            className="h-full w-full"
+            className="h-[150px] w-full sm:h-[190px] lg:h-[230px]"
             style={{}}
           />
         </div>
