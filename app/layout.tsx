@@ -42,16 +42,14 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <body className="amharic-font min-h-full flex flex-col antialiased font-sans bg-slate-50 text-slate-900">
+        <div className="flex min-h-screen w-full flex-col lg:flex-row">
+          <Navbar />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <main className="flex-grow">
+              {children}
+            </main>
 
-        {/* Interactive Global Navigation */}
-        <Navbar />
-
-        {/* Dynamic Page Target Vector */}
-        <main className="flex-grow">
-          {children}
-        </main>
-
-        <footer className="border-t border-white/10 bg-fellowship-blue-dark text-slate-300">
+            <footer className="border-t border-white/10 bg-fellowship-blue-dark text-slate-300">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 px-5 py-10 sm:px-8 md:flex-row">
             <div className="text-center md:text-left">
               <p className="text-sm font-bold tracking-wide text-white">JUAC EvaSUE Fellowship</p>
@@ -79,7 +77,9 @@ export default function RootLayout({
           <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-slate-500">
             © {new Date().getFullYear()} JUAC EvaSUE Fellowship. All Rights Reserved.
           </div>
-        </footer>
+            </footer>
+          </div>
+        </div>
       </body>
     </html>
   );

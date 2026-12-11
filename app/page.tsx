@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import LogoAnima from "@/components/Logo-Anima";
 import WelcomeSection from "@/components/WelcomeSection";
 import BelongSection from "@/components/BelongSection";
 import ProgramSection from "@/components/ProgramSection";
@@ -28,6 +29,9 @@ export default async function HomePage() {
 
   return (
     <div className="w-full min-h-screen bg-slate-50 flex flex-col justify-between">
+
+      {/* Dedicated interactive logo showcase section */}
+      <LogoAnima />
 
       {/* 100% Full-width interactive intro zone */}
       <WelcomeSection />
