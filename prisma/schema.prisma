@@ -84,6 +84,19 @@ model Program {
   updatedAt DateTime @updatedAt
 }
 
+model BsStudyCard {
+  id          String   @id @default(uuid())
+  header      String
+  imageUrl    String   @db.Text
+  description String   @db.Text
+  subtopics   Json     @default("[]")
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, updatedAt])
+}
+
 model Setting {
   id           String @id @default("global_config")
   aboutEnglish String @db.Text
