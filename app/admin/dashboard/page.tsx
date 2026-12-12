@@ -144,6 +144,19 @@ export default function AdminDashboardPage() {
           </button>
         </div>
 
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="w-10 h-10 bg-blue-50 text-fellowship-blue rounded-xl flex items-center justify-center font-bold text-lg mb-4">
+              <Icon name="book" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">Manage-BS</h3>
+            <p className="text-slate-500 text-xs leading-relaxed">Publish, update, and organize study cards shown on the home page.</p>
+          </div>
+          <button onClick={() => router.push("/admin/dashboard/manage-bs")} className="mt-6 w-full text-center text-xs font-bold bg-slate-900 text-white py-2.5 rounded-xl hover:bg-slate-800 transition-colors">
+            <Icon name="settings" className="inline mr-2" size={14} />Manage BS Study
+          </button>
+        </div>
+
       </div>
 
     </div>
