@@ -5,6 +5,7 @@ import BelongSection from "@/components/BelongSection";
 import ProgramSection from "@/components/ProgramSection";
 import AnnouncementFeed from "@/components/AnnouncementFeed";
 import type { ProgramCardData } from "@/components/ProgramSection";
+import BsStudySection, { type BsStudyCardData } from "@/components/bstady";
 
 export const revalidate = 0;
 
@@ -16,6 +17,7 @@ export default async function HomePage() {
   });
 
   let programs: ProgramCardData[] = [];
+  let bsStudyCards: BsStudyCardData[] = [];
   try {
     programs = await prisma.program.findMany({
       where: { isActive: true },
@@ -25,6 +27,16 @@ export default async function HomePage() {
   } catch (error) {
     // Keep the rest of the home page available until the programs migration is applied.
     console.error("Program schedule retrieval failed:", error);
+  }
+
+  try {
+    bsStudyCards = await prisma.bsStudyCard.findMany({
+      where: { isPublished: true },
+      orderBy: { updatedAt: "desc" },
+    });
+  } catch (error) {
+    // Keep the home page available before the BS Study migration has been applied.
+    console.error("BS Study card retrieval failed:", error);
   }
 
   return (
@@ -37,6 +49,8 @@ export default async function HomePage() {
       <WelcomeSection />
 
       <AnnouncementFeed posts={posts} />
+
+      <BsStudySection cards={bsStudyCards} />
 
       <ProgramSection programs={programs} />
 
