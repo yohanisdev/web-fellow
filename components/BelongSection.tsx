@@ -214,10 +214,10 @@ export default function BelongSection() {
       <p className="mt-5 text-center text-xs font-medium tracking-wide text-slate-400 sm:mt-7">Growing together in faith and fellowship</p>
 
       <style jsx>{`
-        .belong-carousel__stage { perspective: 250vw; perspective-origin: 50% 46%; transform-style: preserve-3d; }
+        .belong-carousel__stage { perspective: 280vw; perspective-origin: 50% 46%; transform-style: preserve-3d; }
         .belong-carousel__ring {
-          --belong-radius: 78vw; --belong-axis-offset: -26.7vw;
-          width: min(44vw, 170px); height: 128px;
+          --belong-radius: 92vw; --belong-axis-offset: -31.5vw;
+          width: min(52vw, 200px); height: 150px;
           position: relative; transform-style: preserve-3d; will-change: transform;
         }
         .belong-carousel__card {
@@ -228,9 +228,9 @@ export default function BelongSection() {
         }
         .belong-carousel__card:nth-child(2n) { animation-delay: 50ms; }
         @media (min-width: 640px) {
-          .belong-carousel__stage { perspective: 1500px; }
-          .belong-carousel__ring { --belong-radius: 530px; --belong-axis-offset: -181px; }
-          .belong-carousel__ring { width: 270px; height: 195px; }
+          .belong-carousel__stage { perspective: 1600px; }
+          .belong-carousel__ring { --belong-radius: 650px; --belong-axis-offset: -222px; }
+          .belong-carousel__ring { width: 330px; height: 235px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .belong-carousel__card { animation: none; transition: none; }

@@ -3,11 +3,11 @@
  * peak. Nearby contour strokes ease toward the pointer on Hairline's spring.
  */
 const {
-  Cam, clamp, facing, fit, open, poly, prism, proj, rings, rrect, ringAt,
+  Cam, clamp, facing, fit, open, poly, prism, proj, rings, rrect,
   spring, stepS, disposer, mk, pointer, put, register, solid, unproj,
 } = HL;
 
-const PEAK_Y = -12, PEAK_Z = 64, RADIUS = 100;
+const PEAK_Y = -12, PEAK_Z = 64;
 const layers = [
   { name: "back", y: -48, width: 110, depth: 48, top: 37, side: 43, cls: "lo" },
   { name: "ridge", y: PEAK_Y, width: 102, depth: 58, top: PEAK_Z, side: 31, cls: "sil" },
@@ -28,9 +28,9 @@ const linePoints = (layer, t) => {
   }
   return out;
 };
-const distanceTo = (p, pts) => {
+const distanceToScreen = (p, pts) => {
   let d = Infinity;
-  for (const q of pts) d = Math.min(d, Math.hypot(p[0] - q.x, p[1] - q.y));
+  for (const q of pts) d = Math.min(d, Math.hypot(p[0] - q[0], p[1] - q[1]));
   return d;
 };
 const rotated = (ring, x, y, angle) => ring.map((q) => {
@@ -44,6 +44,7 @@ function mount({ stage, svg, read }, value) {
   fit(C, [[-112, -64, 0], [112, 94, 0], [0, PEAK_Y, 99]], 200, 178);
   const P = proj(C), front = facing(C), group = mk("g", {}, svg);
   let reach = value, over = null;
+  let screenOver = null;
   const lines = [];
 
   for (const layer of layers) {
@@ -53,13 +54,16 @@ function mount({ stage, svg, read }, value) {
     const contours = [0.2, 0.39, 0.58, 0.77].map((t) => {
       const pts = linePoints(layer, t), el = mk("path", { class: "nf lo" }, group);
       const sp = spring(0, { eps: 0.025 });
-      lines.push({ layer, pts, el, sp });
+      lines.push({ layer, pts, screenPts: pts.map((q) => P(q.x, q.y, q.z)), el, sp, drawn: "" });
       return pts;
     });
     layer.face = face;
     layer.outline = top;
     layer.foot = foot;
     layer.contours = contours;
+    const profile = layer.outline.map((q) => P(q.x, q.y, q.z));
+    const base = layer.foot.map((q) => P(q.x, q.y, q.z));
+    layer.face.setAttribute("d", poly(profile.concat(base)));
   }
 
   // Cross stem and crossbar are rounded solids. The bar is turned to sit level
@@ -75,43 +79,51 @@ function mount({ stage, svg, read }, value) {
 
   const B = register(stage, (dt) => {
     let moving = false;
-    for (const layer of layers) {
-      const profile = layer.outline.map((q) => P(q.x, q.y, q.z));
-      const base = layer.foot.map((q) => P(q.x, q.y, q.z));
-      layer.face.setAttribute("d", poly(profile.concat(base)));
-    }
     for (const line of lines) {
       if (stepS(line.sp, dt)) moving = true;
       const amount = line.sp.x;
       const points = line.pts.map((q) => {
         if (!over || amount < 0.002) return P(q.x, q.y, q.z);
-        const dx = over[0] - q.x, dy = over[1] - q.y;
-        const local = Math.exp(-(dx * dx + dy * dy) / (reach * reach * 0.2));
+        const s = P(q.x, q.y, q.z), target = unproj(C, screenOver[0], screenOver[1], q.z);
+        const dx = target[0] - q.x, dy = target[1] - q.y;
+        const sx = screenOver[0] - s[0], sy = screenOver[1] - s[1];
+        const local = Math.exp(-(sx * sx + sy * sy) / (reach * reach * 0.2));
         const pull = 2.4 * amount * local;
         return P(q.x + clamp(dx, -1, 1) * pull, q.y + clamp(dy, -1, 1) * pull, q.z + 0.65 * pull);
       });
-      line.el.setAttribute("d", open(points.concat([points[0]])));
+      const d = open(points.concat([points[0]]));
+      if (d !== line.drawn) { line.drawn = d; line.el.setAttribute("d", d); }
     }
     return moving;
   });
   bag.add(B.unregister);
 
   function retarget() {
-    let nearest = Infinity, closest = null;
+    let nearest = Infinity, closest = null, closestLine = null;
     for (const line of lines) {
-      const d = distanceTo(over, line.pts);
-      if (d < nearest) { nearest = d; closest = line.layer; }
+      const d = screenOver ? distanceToScreen(screenOver, line.screenPts) : Infinity;
+      if (d < nearest) { nearest = d; closest = line.layer; closestLine = line; }
       line.sp.t = over ? Math.exp(-2 * (d / reach) ** 2) : 0;
     }
-    if (over && Math.hypot(over[0], over[1] - PEAK_Y) < 12) read.textContent = "summit";
-    else if (over && nearest < reach * 1.45) read.textContent = closest.name;
+    const summit = P(0, PEAK_Y, 82);
+    const nearSummit = screenOver && Math.hypot(screenOver[0] - summit[0], screenOver[1] - summit[1]) < 16;
+    const active = over && nearest < reach * 1.45 && !nearSummit ? closestLine : null;
+    stem.sil.classList.toggle("hi", !active);
+    beam.sil.classList.toggle("hi", !active);
+    for (const line of lines) {
+      const bright = line === active;
+      line.el.classList.toggle("hi", bright);
+      line.el.classList.toggle("lo", !bright);
+    }
+    if (nearSummit) read.textContent = "summit";
+    else if (active) read.textContent = closest.name;
     else read.textContent = "rest";
     B.wake();
   }
 
   bag.add(pointer(stage, {
-    move: (p) => { over = unproj(C, p[0], p[1], 0); retarget(); },
-    leave: () => { over = null; retarget(); },
+    move: (p) => { screenOver = p; over = unproj(C, p[0], p[1], 0); retarget(); },
+    leave: () => { over = null; screenOver = null; retarget(); },
   }));
   bag.add(() => svg.replaceChildren());
   return {
