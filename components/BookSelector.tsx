@@ -40,7 +40,7 @@ export default function BookSelector({
   });
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white p-4 shadow rounded-lg mb-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-black p-4 shadow rounded-lg mb-6">
       
       {/* 1. Version Selection with Search Bar built-in */}
       <div>
@@ -91,7 +91,7 @@ export default function BookSelector({
           value={selectedBook}
           onChange={(e) => onBookChange(e.target.value)}
           disabled={books.length === 0}
-          className="w-full p-2 border border-gray-300 rounded-md bg-gray-50 text-black font-medium disabled:opacity-50"
+          className="w-full p-2 border border-gray-300 rounded-md bg-black text-white font-medium disabled:opacity-50"
         >
           {books.length === 0 ? (
             <option>Loading books...</option>
